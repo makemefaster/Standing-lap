@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lee Valley Velodrome Standing-Start Gearing &amp; Protocol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #090d14;
+      --bg-panel: #101722;
+      --bg-card: #151e2c;
+      --bg-input: #0b111a;
+      --border: #233044;
+      --border-focus: #38bdf8;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-violet: #8b5cf6;
+      --gear-1: #06b6d4;
+      --gear-2: #f59e0b;
+      --gear-3: #10b981;
+      --gear-4: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: linear-gradient(180deg, #131d2b 0%, #0b111a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #041019;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--bg-input);
+      padding: 0.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 0.25rem;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.48rem 0.9rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-tab.active {
+      background: #1e293b;
+      color: var(--accent-cyan);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.4rem 1.5rem;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(35, 48, 68, 0.75);
+    }
+
+    .card-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .protocol-grid {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .protocol-grid, .sim-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Form Controls */
+    .control-group { margin-bottom: 0.95rem; }
+    .control-group:last-child { margin-bottom: 0; }
+
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+    }
+
+    .control-row label { margin-bottom: 0; }
+
+    .val-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.12);
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+      height: 5px;
+      background: var(--bg-input);
+      border-radius: 4px;
+    }
+
+    input[type="number"], input[type="text"], select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      padding: 0.48rem 0.6rem;
+      border-radius: 7px;
+      width: 100%;
+    }
+
+    input[type="text"] { font-family: 'Inter', sans-serif; }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      color: #041019;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.42rem 0.75rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.25);
+    }
+
+    /* Velodrome SVG Diagram Container */
+    .track-diagram-wrap {
+      background: #080c12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .track-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 0.65rem;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+    }
+
+    /* Diagnosis Callout */
+    .verdict-card {
+      border-radius: 12px;
+      padding: 1.2rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .verdict-up {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(16, 23, 34, 0.95));
+      border-color: rgba(6, 182, 212, 0.45);
+    }
+
+    .verdict-down {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.13), rgba(16, 23, 34, 0.95));
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .verdict-sweet {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.13), rgba(16, 23, 34, 0.95));
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .verdict-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.22rem 0.6rem;
+      border-radius: 99px;
+      margin-bottom: 0.55rem;
+    }
+
+    .pill-up { background: rgba(6, 182, 212, 0.2); color: #38bdf8; }
+    .pill-down { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .pill-sweet { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+    .verdict-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .verdict-body {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.85rem;
+    }
+
+    .rec-boxes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .rec-box {
+      background: rgba(9, 13, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+    }
+
+    .rec-box .lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .rec-box .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0.15rem 0;
+    }
+
+    .rec-box .sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.62rem 0.7rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.65rem 0.7rem;
+      border-bottom: 1px solid rgba(35, 48, 68, 0.55);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Preset Bar & Gear Cards (Simulator Tab) */
+    .preset-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.2rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .preset-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.12);
+    }
+
+    .preset-btn span.sub {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .gear-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 760px) { .gear-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .gear-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top-width: 3px;
+      border-radius: 10px;
+      padding: 0.85rem;
+      position: relative;
+    }
+
+    .gear-card[data-idx="0"] { border-top-color: var(--gear-1); }
+    .gear-card[data-idx="1"] { border-top-color: var(--gear-2); }
+    .gear-card[data-idx="2"] { border-top-color: var(--gear-3); }
+    .gear-card[data-idx="3"] { border-top-color: var(--gear-4); }
+
+    .gear-card.best-gear {
+      box-shadow: 0 0 0 1px var(--accent-emerald), 0 6px 20px rgba(16, 185, 129, 0.14);
+    }
+
+    .best-badge {
+      position: absolute;
+      top: -10px;
+      right: 10px;
+      background: var(--accent-emerald);
+      color: #04130d;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border-radius: 99px;
+      display: none;
+    }
+
+    .gear-card.best-gear .best-badge { display: inline-block; }
+
+    .gear-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.55rem;
+    }
+
+    .gear-inputs {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.35rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .gear-meta {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 0.45rem;
+    }
+
+    .delta-pos { color: var(--accent-rose); }
+    .delta-best { color: var(--accent-emerald); font-weight: 700; }
+
+    .chart-controls { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+    .chart-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.28rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .chart-btn.active {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 280px;
+      margin-top: 0.5rem;
+    }
+
+    canvas { width: 100%; height: 100%; display: block; }
+
+    .insight-box {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.1), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 10px;
+      padding: 0.95rem 1.1rem;
+      font-size: 0.84rem;
+    }
+
+    .insight-box strong { color: var(--accent-cyan); }
+
+    /* Docs & Badges */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .formula-block {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      margin: 0.7rem 0;
+      overflow-x: auto;
+    }
+
+    .doc-p { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 0.7rem; }
+
+    .doc-list {
+      padding-left: 1.2rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .doc-list li { margin-bottom: 0.45rem; }
+    .doc-list li strong { color: var(--text-primary); }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .tier-dev { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .tier-acad { background: rgba(6, 182, 212, 0.16); color: #38bdf8; }
+    .tier-pp { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .tier-pod { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+
+    footer {
+      max-width: 1440px;
+      margin: 2rem auto 1rem;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">LV</div>
+      <div>
+        <h1>Lee Valley Standing-Start Gearing &amp; Protocol</h1>
+        <p>Track-Line Split Mapper, Two-Point F/v Diagnosis &amp; GB Pathway Telemetry</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="Primary Views">
+      <button class="nav-tab active" data-view="protocol">1. Find My Gear Protocol</button>
+      <button class="nav-tab" data-view="simulator">2. Multi-Gear Simulator</button>
+      <button class="nav-tab" data-view="pathway">3. GB Pathway &amp; Youth Women</button>
+      <button class="nav-tab" data-view="logic">4. Track Lines &amp; Physics Logic</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== VIEW 1: FIND MY GEAR PROTOCOL ==================== -->
+  <section id="view-protocol" class="view-section active">
+    <div class="protocol-grid">
+      <!-- LEFT: EFFORT INPUT & LINE CONVERTER -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Step 1: Log Trackside Standing Effort</span>
+          </div>
+
+          <div class="two-col control-group">
+            <div>
+              <label for="logRider">Athlete / Session Tag</label>
+              <input type="text" id="logRider" placeholder="e.g. Sarah - Lee Valley SQT" value="Lee Valley Test Run" />
+            </div>
+            <div>
+              <label for="logStartType">Launch Method</label>
+              <select id="logStartType">
+                <option value="gate">Starting Gate</option>
+                <option value="hand" selected>Hand-Held Start (+0.18s)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two-col control-group">
+            <div>
+              <label for="logRing">Chainring Tested</label>
+              <input type="number" id="logRing" min="42" max="70" value="51" />
+            </div>
+            <div>
+              <label for="logCog">Sprocket Tested</label>
+              <input type="number" id="logCog" min="12" max="22" value="15" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="logLaunchLine">Which Line Did You Start From?</label>
+            <select id="logLaunchLine">
+              <option value="home_pursuit" selected>Home Straight Pursuit Line (Standard 250m)</option>
+              <option value="back_pursuit">Back Straight Pursuit Line (Team Sprint / 500m)</option>
+              <option value="finish_line">Finish Line (Black Line on White Band)</option>
+            </select>
+          </div>
+
+          <div class="two-col control-group">
+            <div>
+              <label for="logSplit1Line">Intermediate Split Line</label>
+              <select id="logSplit1Line"></select>
+            </div>
+            <div>
+              <label for="logSplit1Time">Intermediate Time (s)</label>
+              <input type="number" id="logSplit1Time" min="3.00" max="25.00" step="0.01" value="11.95" />
+            </div>
+          </div>
+
+          <div class="two-col control-group">
+            <div>
+              <label for="logSplit2Line">Final Lap Line</label>
+              <select id="logSplit2Line"></select>
+            </div>
+            <div>
+              <label for="logSplit2Time">Final Time (s)</label>
+              <input type="number" id="logSplit2Time" min="10.00" max="35.00" step="0.01" value="19.65" />
+            </div>
+          </div>
+
+          <div style="background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.25); border-radius: 8px; padding: 0.65rem 0.8rem; margin-bottom: 0.9rem; font-size: 0.77rem;">
+            <strong style="color: var(--accent-cyan);">True Distance Mapped:</strong>
+            <span class="mono" id="mappedDistPreview">Split 1 = 125.0 m &bull; Final = 250.0 m</span>
+          </div>
+
+          <button class="btn-primary" id="btnDiagnoseLog">Diagnose Effort &amp; Save to Session Log</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Athlete Mass &amp; Track Baseline</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <label for="protoMass">Rider + Bike Mass (kg)</label>
+              <input type="number" id="protoMass" min="50" max="135" step="0.5" value="72.0" />
+            </div>
+            <div>
+              <label for="protoCda">Effective CdA (m&sup2;)</label>
+              <input type="number" id="protoCda" min="0.160" max="0.340" step="0.002" value="0.200" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: LEE VALLEY DIAGRAM, DIAGNOSIS & LOGGED RUNS -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Lee Valley 250 m Velodrome Line Map (Interactive)</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--accent-cyan);" id="diagramStartBadge">Start: Home Pursuit Line</span>
+          </div>
+          <div class="track-diagram-wrap">
+            <svg id="velodromeSvg" viewBox="0 0 820 310" width="100%" height="auto" role="img" aria-label="Lee Valley 250m Velodrome Line Map"></svg>
+            <div class="track-legend">
+              <div class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Selected Start Line (0 m)</div>
+              <div class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>Intermediate Split Line</div>
+              <div class="legend-item"><span class="legend-swatch" style="background:#06b6d4;"></span>Final Lap Line</div>
+              <div class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span>Pursuit Lines (125m apart)</div>
+              <div class="legend-item"><span class="legend-swatch" style="background:#94a3b8;"></span>200m / 150m / 50m Countdown Lines</div>
+            </div>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-secondary);" id="diagramGeometryNote"></div>
+        </div>
+
+        <!-- DIAGNOSIS VERDICT -->
+        <div class="verdict-card verdict-sweet" id="diagnosisBox">
+          <span class="verdict-pill pill-sweet" id="diagPill">Step 2: Two-Split Biomechanical Diagnosis</span>
+          <div class="verdict-title" id="diagTitle">Click "Diagnose Effort" to analyze your half-lap vs. full-lap split</div>
+          <div class="verdict-body" id="diagBody">
+            By comparing your first-half acceleration against your second-half speed carry, the solver separates low-RPM start torque from high-RPM top-end power and tells you whether to go up or down in gear teeth.
+          </div>
+          <div class="rec-boxes" id="diagRecBoxes"></div>
+        </div>
+
+        <!-- SESSION LOG TABLE -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Step 3: Session Test Log (Saved Locally on Device)</span>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn-secondary" id="btnExportCsv">Export CSV</button>
+              <button class="btn-danger" id="btnClearLog">Clear Log</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rider / Tag</th>
+                  <th>Gear</th>
+                  <th>Start Line</th>
+                  <th>Split 1</th>
+                  <th>Final Split</th>
+                  <th>2nd Half</th>
+                  <th>Fitted P<sub>max</sub></th>
+                  <th>Verdict</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="sessionLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: SIMULATOR ==================== -->
+  <section id="view-simulator" class="view-section">
+    <div class="preset-bar">
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Quick-Load Pathway &amp; Youth Women Setups</div>
+        <div style="font-size: 0.73rem; color: var(--text-muted);">Populates rider physiology, CdA, and 4 candidate race gears</div>
+      </div>
+      <div class="preset-buttons" id="presetButtons"></div>
+    </div>
+
+    <div class="sim-grid">
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Rider Force-Velocity Profile</span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label for="pMax">Peak Instantaneous Power (P<sub>max</sub>)</label>
+              <span class="val-badge" id="pMaxVal">1440 W</span>
+            </div>
+            <input type="range" id="pMax" min="650" max="2600" step="10" value="1440" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label for="prOpt">Optimal Pedaling Rate (PR<sub>opt</sub>)</label>
+              <span class="val-badge" id="prOptVal">124 rpm</span>
+            </div>
+            <input type="range" id="prOpt" min="95" max="150" step="1" value="124" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label for="tauFatigue">Anaerobic Power Decay (&tau;)</label>
+              <span class="val-badge" id="tauFatigueVal">38 s</span>
+            </div>
+            <input type="range" id="tauFatigue" min="20" max="75" step="1" value="38" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label for="startSkill">Gate Launch &amp; Low-RPM Torque Efficiency</label>
+              <span class="val-badge" id="startSkillVal">96%</span>
+            </div>
+            <input type="range" id="startSkill" min="70" max="110" step="1" value="96" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Mass, Aero &amp; Lee Valley Environment</span>
+          </div>
+
+          <div class="two-col control-group">
+            <div>
+              <label for="totalMass">Rider + Bike Mass (kg)</label>
+              <input type="number" id="totalMass" min="50" max="135" step="0.5" value="72.0" />
+            </div>
+            <div>
+              <label for="cda">Effective CdA (m&sup2;)</label>
+              <input type="number" id="cda" min="0.160" max="0.340" step="0.002" value="0.200" />
+            </div>
+          </div>
+
+          <div class="two-col control-group">
+            <div>
+              <label for="airDensity">Air Density &rho; (kg/m&sup3;)</label>
+              <input type="number" id="airDensity" min="0.950" max="1.300" step="0.005" value="1.185" />
+            </div>
+            <div>
+              <label for="crr">Track C<sub>rr</sub> + Bank Factor</label>
+              <input type="number" id="crr" min="0.0012" max="0.0045" step="0.0001" value="0.0018" />
+            </div>
+          </div>
+
+          <div class="two-col control-group">
+            <div>
+              <label for="wheelCirc">Tyre Circumference (mm)</label>
+              <input type="number" id="wheelCirc" min="2050" max="2140" step="1" value="2096" />
+            </div>
+            <div>
+              <label for="wheelInertia">Wheel Inertia I<sub>w</sub> (kg&middot;m&sup2;)</label>
+              <input type="number" id="wheelInertia" min="0.08" max="0.25" step="0.01" value="0.14" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="gear-grid" id="gearCards"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Multi-Split Telemetry Comparison (0 m &ndash; 250 m)</span>
+            <span class="mono" style="font-size: 0.74rem; color: var(--text-secondary);" id="activeProfileTag">Profile: Podium Potential (Women)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Setup</th>
+                  <th>Gear (In / m)</th>
+                  <th>15 m</th>
+                  <th>75 m (50m Line)</th>
+                  <th>125 m (½)</th>
+                  <th>200 m (200 Line)</th>
+                  <th>250 m Lap</th>
+                  <th>&Delta; Best</th>
+                  <th>Max RPM</th>
+                  <th>Exit km/h</th>
+                </tr>
+              </thead>
+              <tbody id="telemetryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Acceleration &amp; Cadence Curves Across the Lap</span>
+            <div class="chart-controls">
+              <button class="chart-btn active" data-metric="gap">Time Gap vs Best (s)</button>
+              <button class="chart-btn" data-metric="speed">Speed (km/h)</button>
+              <button class="chart-btn" data-metric="cadence">Cadence (rpm)</button>
+              <button class="chart-btn" data-metric="power">Power Output (W)</button>
+            </div>
+          </div>
+          <div class="canvas-container">
+            <canvas id="telemetryChart"></canvas>
+          </div>
+        </div>
+
+        <div class="insight-box" id="coachInsight"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: BRITISH CYCLING PATHWAY & YOUTH WOMEN ==================== -->
+  <section id="view-pathway" class="view-section">
+    <div style="margin-bottom: 1.25rem;">
+      <h2 style="font-size: 1.2rem; margin-bottom: 0.3rem;">British Cycling Pathway &amp; Youth/U23 Women Benchmarks (Ages 16&ndash;21)</h2>
+      <p style="font-size: 0.86rem; color: var(--text-secondary);">
+        Standing 250 m target windows for indoor 250 m wooden tracks (Lee Valley / Manchester), including British Cycling Youth A rollout limits (7.18 m / ~90.0&Prime;) and Podium Potential squad progressions.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Female Youth, Junior &amp; U23 Standing 250 m Splits (Ages 16, 18, 19, 21)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Age / Category</th>
+              <th>Competitive Level</th>
+              <th>15 m Split</th>
+              <th>75 m (50m Line)</th>
+              <th>125 m (½ Lap)</th>
+              <th>250 m Standing Lap</th>
+              <th>Typical Gearing (Inches / Rollout)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="youthWomenTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">GBCT Pathway Squad Standards (Men &amp; Women)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pathway Tier / Squad</th>
+              <th>Category</th>
+              <th>250 m Standing Target</th>
+              <th>125 m Half-Lap Split</th>
+              <th>Typical Gear Range</th>
+              <th>Peak Power / Cadence</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="pathwayTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: TRACK LINES & PHYSICS LOGIC ==================== -->
+  <section id="view-logic" class="view-section">
+    <div style="margin-bottom: 1.25rem;">
+      <h2 style="font-size: 1.2rem; margin-bottom: 0.3rem;">Lee Valley Velodrome Track Geometry &amp; Biomechanical Logic</h2>
+      <p style="font-size: 0.86rem; color: var(--text-secondary);">
+        Exact painted line offsets around a 250 m UCI velodrome and how the two-split Force-Velocity solver diagnoses gearing direction.
+      </p>
+    </div>
+
+    <div class="doc-grid">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">1. Lee Valley 250 m Painted Line Offsets</span>
+        </div>
+        <p class="doc-p">
+          On a 250 m UCI track (Lee Valley / Manchester), the <strong>Pursuit Lines</strong> sit at the exact centers of the Home and Back straights (125.0 m apart). The <strong>Finish Line (Black Line)</strong> sits <strong>25.0 m past the Home Pursuit Line</strong> toward Turn 1, and all countdown lines (200 m, 150 m, 100 m, 50 m) are measured backward from the Finish Line:
+        </p>
+        <ul class="doc-list">
+          <li><strong>Starting from Home Pursuit Line (0 m):</strong> Finish Line = <strong>25 m</strong> &bull; 150 m Line = <strong>100 m</strong> &bull; Back Pursuit Line = <strong>125 m</strong> &bull; 50 m Line (200m Flying Start) = <strong>200 m</strong> (80% of a lap) &bull; Home Pursuit Line = <strong>250 m</strong> &bull; Finish Line (1 lap + 25m) = <strong>275 m</strong>.</li>
+          <li><strong>Starting from Back Pursuit Line (0 m):</strong> 50 m Line = <strong>75 m</strong> &bull; Home Pursuit Line = <strong>125 m</strong> &bull; Finish Line = <strong>150 m</strong> &bull; 150 m Line = <strong>225 m</strong> &bull; Back Pursuit Line = <strong>250 m</strong>.</li>
+          <li><strong>Starting from Finish Line (0 m):</strong> 150 m Line = <strong>75 m</strong> &bull; Back Pursuit Line = <strong>100 m</strong> &bull; 50 m Line = <strong>175 m</strong> &bull; Home Pursuit Line = <strong>225 m</strong> &bull; Finish Line = <strong>250 m</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">2. Two-Split F/v Diagnosis Logic</span>
+        </div>
+        <p class="doc-p">
+          A single 250 m time cannot distinguish between a rider who bogs down off the start line and a rider who spins out past 150 m. By logging an intermediate line split plus the full lap split on the same effort:
+        </p>
+        <div class="formula-block">
+          1. Fit Start Torque Efficiency (&eta;_launch) &rarr; matches Intermediate Split (t_1)<br/>
+          2. Fit Peak Power Scalar (&alpha; &middot; P_max) &rarr; matches Final Lap Time (t_2)
+        </div>
+        <ul class="doc-list">
+          <li><strong>Over-Geared Signal (&eta;_launch low relative to P<sub>max</sub>):</strong> First-half split is sluggish while second-half speed is strong. Dropping 1&ndash;2 chainring teeth reduces rotational inertia (<em>G&sup2;</em>) and unlocks early acceleration.</li>
+          <li><strong>Under-Geared Signal (Peak cadence &gt; PR<sub>opt</sub> + 8 rpm):</strong> First half is explosive, but cadence exceeds optimal pedaling rate before 150 m, causing power drop-off. Adding 1&ndash;2 teeth converts excess RPM into higher exit speed.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">3. Force-Velocity &amp; G&sup2; Inertial Equations</span>
+        </div>
+        <div class="formula-block">
+          P(&omega;, t) = P_max &middot; [ 2(&omega; / &omega;_opt) &minus; (&omega; / &omega;_opt)&sup2; ] &middot; e^(&minus;t / &tau;)<br/>
+          m_eff = m_total + (I_wheel / r&sup2;) + (I_crank_legs &middot; G&sup2; / r&sup2;)<br/>
+          F_net = (T_crank &middot; &eta;_chain / (G &middot; r)) &minus; 0.5&rho;&middot;CdA&middot;v&sup2; &minus; C_rr&middot;m&middot;g
+        </div>
+        <p class="doc-p">
+          Lee Valley and Manchester share identical 250 m Siberian pine geometry (~42&deg; turn banking, C<sub>rr</sub> &approx; 0.0018). At sea level (~20 &deg;C, &rho; = 1.185 kg/m&sup3;), a hand-held start adds ~0.18 s over the first 15 m compared to a pneumatic starting gate.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>Lee Valley Standing-Start Gearing &amp; Protocol &bull; 10 ms Numerical ODE Solver</div>
+  <div>LocalStorage Session Persistence &bull; Static Netlify Bundle</div>
+</footer>
+
+<script>
+  // ==================== VELODROME LINE GEOMETRY (250m UCI TRACK) ====================
+  // Clockwise track coordinate system (meters from Home Pursuit Line):
+  // Home Pursuit = 0m (and 250m)
+  // Finish Line = 25m (and 275m)
+  // 150m Countdown Line (100m to Finish) = 100m
+  // Back Pursuit Line = 125m
+  // 50m Countdown Line (200m Flying Start Line, 200m to Finish) = 200m
+  const START_LINES = {
+    home_pursuit: {
+      label: 'Home Straight Pursuit Line',
+      trackPos: 0,
+      note: 'Standard 250 m standing start: Finish Line is 25 m ahead; 150 m line is at 100 m; Back Pursuit is 125 m (half-lap); 50 m countdown line is at 200 m (80% lap); Home Pursuit is 250 m.',
+      splits: [
+        { id: 'finish_25', name: 'Finish Line (25 m)', dist: 25, trackPos: 25 },
+        { id: 'line150_100', name: '150 m Line (100 m)', dist: 100, trackPos: 100 },
+        { id: 'back_pursuit_125', name: 'Back Pursuit Line (125 m — ½ Lap)', dist: 125, trackPos: 125, default1: true },
+        { id: 'line50_200', name: '50 m Line / 200m Start (200 m — 4/5 Lap)', dist: 200, trackPos: 200 },
+        { id: 'home_pursuit_250', name: 'Home Pursuit Line (250 m — Full Lap)', dist: 250, trackPos: 0, default2: true },
+        { id: 'finish_275', name: 'Finish Line (275 m — Lap + 25m)', dist: 275, trackPos: 25 }
+      ]
+    },
+    back_pursuit: {
+      label: 'Back Straight Pursuit Line',
+      trackPos: 125,
+      note: 'Back-straight Team Sprint / 500 m TT start: 50 m countdown line is 75 m ahead; Home Pursuit is 125 m (half-lap); Finish Line is 150 m; 150 m line is 225 m; Back Pursuit is 250 m.',
+      splits: [
+        { id: 'line50_75', name: '50 m Line / 200m Start (75 m)', dist: 75, trackPos: 200 },
+        { id: 'home_pursuit_125', name: 'Home Pursuit Line (125 m — ½ Lap)', dist: 125, trackPos: 0, default1: true },
+        { id: 'finish_150', name: 'Finish Line (150 m)', dist: 150, trackPos: 25 },
+        { id: 'line150_225', name: '150 m Line (225 m)', dist: 225, trackPos: 100 },
+        { id: 'back_pursuit_250', name: 'Back Pursuit Line (250 m — Full Lap)', dist: 250, trackPos: 125, default2: true }
+      ]
+    },
+    finish_line: {
+      label: 'Finish Line (Black Line)',
+      trackPos: 25,
+      note: 'Finish-line standing start: 150 m line is 75 m ahead; Back Pursuit is 100 m; 50 m line is 175 m; Home Pursuit is 225 m; Finish Line is 250 m.',
+      splits: [
+        { id: 'line150_75', name: '150 m Line (75 m)', dist: 75, trackPos: 100 },
+        { id: 'back_pursuit_100', name: 'Back Pursuit Line (100 m)', dist: 100, trackPos: 125, default1: true },
+        { id: 'line50_175', name: '50 m Line / 200m Start (175 m)', dist: 175, trackPos: 200 },
+        { id: 'home_pursuit_225', name: 'Home Pursuit Line (225 m)', dist: 225, trackPos: 0 },
+        { id: 'finish_250', name: 'Finish Line (250 m — Full Lap)', dist: 250, trackPos: 25, default2: true }
+      ]
+    }
+  };
+
+  // ==================== PATHWAY & YOUTH WOMEN PRESETS ====================
+  const PRESETS = [
+    {
+      id: 'yw-16',
+      name: 'Youth A Women (Age 16)',
+      tier: 'Youth A / U16 Cap',
+      tierClass: 'tier-dev',
+      category: 'Female Age 16 (7.18m Cap)',
+      target250: '20.40s – 21.40s',
+      target125: '12.35s – 12.95s',
+      gearRange: '86.4" – 90.0" (Max 7.18m)',
+      pMax: 1120,
+      prOpt: 122,
+      tau: 35,
+      startSkill: 91,
+      mass: 66.0,
+      cda: 0.196,
+      gears: [
+        { ring: 48, cog: 15 }, // 86.4" (6.90m)
+        { ring: 49, cog: 15 }, // 88.2" (7.04m)
+        { ring: 50, cog: 15 }, // 90.0" (7.18m BC Cap)
+        { ring: 47, cog: 14 }  // 90.6" (7.23m - unrestricted test)
+      ]
+    },
+    {
+      id: 'yw-18',
+      name: 'Junior Women (Age 18)',
+      tier: 'GB Junior Academy',
+      tierClass: 'tier-acad',
+      category: 'Female Age 18 (U19)',
+      target250: '19.65s – 20.35s',
+      target125: '11.95s – 12.40s',
+      gearRange: '90.0" – 95.4"',
+      pMax: 1280,
+      prOpt: 123,
+      tau: 36,
+      startSkill: 93,
+      mass: 69.0,
+      cda: 0.198,
+      gears: [
+        { ring: 50, cog: 15 }, // 90.0"
+        { ring: 51, cog: 15 }, // 91.8"
+        { ring: 52, cog: 15 }, // 93.6"
+        { ring: 53, cog: 15 }  // 95.4"
+      ]
+    },
+    {
+      id: 'yw-19',
+      name: 'U23 Transition Women (Age 19)',
+      tier: 'Pathway Transition',
+      tierClass: 'tier-acad',
+      category: 'Female Age 19 (1st Yr U23)',
+      target250: '19.35s – 20.00s',
+      target125: '11.75s – 12.20s',
+      gearRange: '91.8" – 97.2"',
+      pMax: 1360,
+      prOpt: 124,
+      tau: 37,
+      startSkill: 95,
+      mass: 71.0,
+      cda: 0.198,
+      gears: [
+        { ring: 51, cog: 15 }, // 91.8"
+        { ring: 52, cog: 15 }, // 93.6"
+        { ring: 53, cog: 15 }, // 95.4"
+        { ring: 54, cog: 15 }  // 97.2"
+      ]
+    },
+    {
+      id: 'pp-women',
+      name: 'Podium Potential Women (Age 21)',
+      tier: 'Podium Potential',
+      tierClass: 'tier-pp',
+      category: 'Female Age 21 (Senior U23)',
+      target250: '18.85s – 19.50s',
+      target125: '11.45s – 11.90s',
+      gearRange: '93.6" – 99.0"',
+      pMax: 1480,
+      prOpt: 125,
+      tau: 38,
+      startSkill: 97,
+      mass: 74.0,
+      cda: 0.198,
+      gears: [
+        { ring: 52, cog: 15 }, // 93.6"
+        { ring: 53, cog: 15 }, // 95.4"
+        { ring: 54, cog: 15 }, // 97.2"
+        { ring: 55, cog: 15 }  // 99.0"
+      ]
+    },
+    {
+      id: 'pp-men',
+      name: 'Podium Potential Men (U23)',
+      tier: 'Podium Potential',
+      tierClass: 'tier-pp',
+      category: 'Men U23 / Senior Dev',
+      target250: '17.65s – 18.05s',
+      target125: '10.80s – 11.10s',
+      gearRange: '99.0" – 104.4"',
+      pMax: 1960,
+      prOpt: 126,
+      tau: 40,
+      startSkill: 97,
+      mass: 89.0,
+      cda: 0.216,
+      gears: [
+        { ring: 55, cog: 15 },
+        { ring: 56, cog: 15 },
+        { ring: 57, cog: 15 },
+        { ring: 58, cog: 15 }
+      ]
+    },
+    {
+      id: 'podium-m1',
+      name: 'GB Podium Men (Man 1)',
+      tier: 'Podium / World Class',
+      tierClass: 'tier-pod',
+      category: 'Men Elite (Man 1)',
+      target250: '17.00s – 17.40s',
+      target125: '10.45s – 10.75s',
+      gearRange: '102.6" – 108.0"',
+      pMax: 2220,
+      prOpt: 128,
+      tau: 42,
+      startSkill: 100,
+      mass: 92.0,
+      cda: 0.212,
+      gears: [
+        { ring: 57, cog: 15 },
+        { ring: 58, cog: 15 },
+        { ring: 59, cog: 15 },
+        { ring: 60, cog: 15 }
+      ]
+    }
+  ];
+
+  const YOUTH_WOMEN_ROWS = [
+    {
+      age: 'Age 16 (Youth A / 1st Yr Jr)',
+      level: 'Regional / National Finalist',
+      s15: '2.65 – 2.80 s',
+      s75: '8.45 – 8.90 s',
+      s125: '12.35 – 12.95 s',
+      s250: '20.40 – 21.40 s',
+      gear: '48×15 to 50×15 (86.4"–90.0" / 7.18m BC Cap)',
+      presetId: 'yw-16'
+    },
+    {
+      age: 'Age 18 (2nd Yr Junior)',
+      level: 'GB Junior Academy / Nat. Medallist',
+      s15: '2.50 – 2.65 s',
+      s75: '8.15 – 8.55 s',
+      s125: '11.95 – 12.40 s',
+      s250: '19.65 – 20.35 s',
+      gear: '50×15 to 53×15 (90.0"–95.4" / 7.19–7.62m)',
+      presetId: 'yw-18'
+    },
+    {
+      age: 'Age 19 (1st Yr U23)',
+      level: 'National / Pathway Transition',
+      s15: '2.45 – 2.60 s',
+      s75: '8.00 – 8.40 s',
+      s125: '11.75 – 12.20 s',
+      s250: '19.35 – 20.00 s',
+      gear: '51×15 to 54×15 (91.8"–97.2" / 7.33–7.76m)',
+      presetId: 'yw-19'
+    },
+    {
+      age: 'Age 21 (Senior U23)',
+      level: 'GB Podium Potential / Int’l Dev',
+      s15: '2.38 – 2.52 s',
+      s75: '7.80 – 8.15 s',
+      s125: '11.45 – 11.90 s',
+      s250: '18.85 – 19.50 s',
+      gear: '52×15 to 55×15 (93.6"–99.0" / 7.48–7.91m)',
+      presetId: 'pp-women'
+    }
+  ];
+
+  const GEAR_COLORS = ['#06b6d4', '#f59e0b', '#10b981', '#a855f7'];
+  const STORAGE_KEY = 'lee_valley_gearing_session_log_v1';
+
+  // ==================== STATE ====================
+  let state = {
+    activePresetName: 'Podium Potential Women (Age 21)',
+    pMax: 1480,
+    prOpt: 125,
+    tauFatigue: 38,
+    startSkill: 97,
+    totalMass: 72.0,
+    cda: 0.200,
+    airDensity: 1.185,
+    crr: 0.0018,
+    wheelCirc: 2096,
+    wheelInertia: 0.14,
+    gears: [
+      { ring: 52, cog: 15 },
+      { ring: 53, cog: 15 },
+      { ring: 54, cog: 15 },
+      { ring: 55, cog: 15 }
+    ],
+    chartMetric: 'gap',
+    sessionLog: []
+  };
+
+  let lastResults = [];
+
+  // ==================== CORE 10ms PHYSICS ENGINE ====================
+  function simulateEffort(ring, cog, overrides = {}, recordTrace = false) {
+    const dt = 0.01;
+    const g = 9.80665;
+    const chainEff = 0.975;
+    const gearRatio = ring / cog;
+    const wheelCircM = state.wheelCirc / 1000.0;
+    const wheelRadius = wheelCircM / (2 * Math.PI);
+    const rollout = gearRatio * wheelCircM;
+    const gearInches = (wheelCircM / Math.PI) * 39.3701 * gearRatio;
+
+    const pMax = overrides.pMax ?? state.pMax;
+    const prOpt = overrides.prOpt ?? state.prOpt;
+    const wOpt = (prOpt * 2 * Math.PI) / 60.0;
+    const tau = overrides.tauFatigue ?? state.tauFatigue;
+    const launchEff = (overrides.startSkill ?? state.startSkill) / 100.0;
+    const mass = overrides.totalMass ?? state.totalMass;
+    const cda = overrides.cda ?? state.cda;
+    const handPenalty = overrides.handHeld ? 0.18 : 0.0;
+
+    const t0Crank = ((2.0 * pMax) / wOpt) * (0.85 + 0.15 * launchEff);
+    const crankLegInertia = 0.16;
+    const mEff =
+      mass +
+      state.wheelInertia / (wheelRadius * wheelRadius) +
+      (crankLegInertia * gearRatio * gearRatio) / (wheelRadius * wheelRadius);
+
+    let t = handPenalty;
+    let x = 0;
+    let v = 0.15;
+    const checkpoints = [15, 25, 65, 75, 100, 125, 150, 175, 200, 225, 250, 275];
+    const splits = {};
+    checkpoints.forEach((d) => (splits[d] = null));
+
+    const trace = [];
+    let maxCadence = 0;
+    let nextSampleDist = 0;
+
+    while (x < 276.0 && t < 45.0) {
+      const wWheel = v / wheelRadius;
+      const wCrank = wWheel * gearRatio;
+      const rpm = (wCrank * 60.0) / (2 * Math.PI);
+      if (rpm > maxCadence && x <= 250.0) maxCadence = rpm;
+
+      const fatigue = Math.exp(-(t - handPenalty) / tau);
+      const wRatio = wCrank / wOpt;
+      let crankTorque = t0Crank * Math.max(0.05, 1.0 - 0.5 * wRatio) * fatigue;
+
+      if (rpm < 55) {
+        const lowRpmFactor = 0.82 + 0.18 * (rpm / 55.0) * launchEff;
+        crankTorque *= lowRpmFactor;
+      }
+
+      const instPower = crankTorque * wCrank;
+      const fDrive = (crankTorque * chainEff * gearRatio) / wheelRadius;
+      const fAero = 0.5 * state.airDensity * cda * v * v;
+      const fRoll = state.crr * mass * g;
+
+      const fNet = fDrive - fAero - fRoll;
+      const a = Math.max(-2.0, fNet / mEff);
+
+      const vNext = Math.max(0.15, v + a * dt);
+      const xNext = x + 0.5 * (v + vNext) * dt;
+      const tNext = t + dt;
+
+      for (const dist of checkpoints) {
+        if (splits[dist] === null && xNext >= dist) {
+          const frac = (dist - x) / (xNext - x);
+          splits[dist] = t + frac * dt;
+        }
+      }
+
+      if (recordTrace && xNext >= nextSampleDist && nextSampleDist <= 250) {
+        trace.push({
+          x: Math.min(250, xNext),
+          t: tNext,
+          speedKmh: vNext * 3.6,
+          cadence: rpm,
+          power: instPower
+        });
+        nextSampleDist += 5;
+      }
+
+      x = xNext;
+      v = vNext;
+      t = tNext;
+    }
+
+    return {
+      ring,
+      cog,
+      gearInches,
+      rollout,
+      splits,
+      maxCadence,
+      exitSpeedKmh: v * 3.6,
+      trace
+    };
+  }
+
+  // ==================== TWO-SPLIT INVERSE SOLVER & DIAGNOSIS ====================
+  function diagnoseTwoSplitEffort({ ring, cog, dist1, time1, dist2, time2, handHeld, mass, cda }) {
+    // Step A: Solve Pmax scalar that matches final split time2 at nominal startSkill=95
+    let lowP = 500;
+    let highP = 3200;
+    for (let i = 0; i < 28; i++) {
+      const midP = 0.5 * (lowP + highP);
+      const res = simulateEffort(ring, cog, {
+        pMax: midP,
+        startSkill: 95,
+        handHeld,
+        totalMass: mass,
+        cda
+      });
+      if ((res.splits[dist2] || 40) > time2) lowP = midP;
+      else highP = midP;
+    }
+    const basePmax = 0.5 * (lowP + highP);
+
+    // Step B: Fine-tune startSkill (low-RPM torque) to match intermediate split time1,
+    // then re-adjust Pmax to hold time2 exact
+    let fittedSkill = 95;
+    let fittedPmax = basePmax;
+
+    for (let iter = 0; iter < 4; iter++) {
+      let lowS = 60;
+      let highS = 120;
+      for (let j = 0; j < 20; j++) {
+        const midS = 0.5 * (lowS + highS);
+        const res = simulateEffort(ring, cog, {
+          pMax: fittedPmax,
+          startSkill: midS,
+          handHeld,
+          totalMass: mass,
+          cda
+        });
+        if ((res.splits[dist1] || 30) > time1) lowS = midS;
+        else highS = midS;
+      }
+      fittedSkill = 0.5 * (lowS + highS);
+
+      let lP = 500;
+      let hP = 3200;
+      for (let j = 0; j < 20; j++) {
+        const mP = 0.5 * (lP + hP);
+        const res = simulateEffort(ring, cog, {
+          pMax: mP,
+          startSkill: fittedSkill,
+          handHeld,
+          totalMass: mass,
+          cda
+        });
+        if ((res.splits[dist2] || 40) > time2) lP = mP;
+        else hP = mP;
+      }
+      fittedPmax = 0.5 * (lP + hP);
+    }
+
+    // Step C: Simulate candidate gears (-2 to +2 teeth on chainring) with fitted curve
+    const candidates = [];
+    for (let delta = -2; delta <= 2; delta++) {
+      const testRing = ring + delta;
+      if (testRing < 42 || testRing > 72) continue;
+      const sim = simulateEffort(testRing, cog, {
+        pMax: fittedPmax,
+        startSkill: fittedSkill,
+        handHeld,
+        totalMass: mass,
+        cda
+      });
+      candidates.push({
+        delta,
+        ring: testRing,
+        cog,
+        gearInches: sim.gearInches,
+        rollout: sim.rollout,
+        t1: sim.splits[dist1],
+        t2: sim.splits[dist2],
+        maxCadence: sim.maxCadence
+      });
+    }
+
+    candidates.sort((a, b) => a.t2 - b.t2);
+    const best = candidates[0];
+    const current = candidates.find((c) => c.delta === 0) || candidates[0];
+
+    let direction = 'sweet';
+    let headline = '';
+    let explanation = '';
+
+    if (best.delta <= -1) {
+      direction = 'down';
+      const gain = (current.t2 - best.t2).toFixed(3);
+      headline = `Go DOWN in Gearing: Test ${best.ring}×${cog} (${best.gearInches.toFixed(1)}") next`;
+      explanation = `Your first split (${time1.toFixed(2)}s to ${dist1}m) indicates you are fighting high rotational inertia off the line (effective start torque efficiency ${fittedSkill.toFixed(0)}%), followed by a strong second half (${(time2 - time1).toFixed(2)}s). Dropping ${Math.abs(best.delta)} chainring tooth(s) to ${best.ring}×${cog} is projected to save ~${gain}s over ${dist2}m.`;
+    } else if (best.delta >= 1) {
+      direction = 'up';
+      const gain = (current.t2 - best.t2).toFixed(3);
+      headline = `Go UP in Gearing: Test ${best.ring}×${cog} (${best.gearInches.toFixed(1)}") next`;
+      explanation = `Your first split (${time1.toFixed(2)}s to ${dist1}m) shows explosive early acceleration, but on ${ring}×${cog} you peak around ${current.maxCadence.toFixed(0)} rpm and lose speed carry in the final stretch (${(time2 - time1).toFixed(2)}s). Stepping up +${best.delta} chainring tooth(s) to ${best.ring}×${cog} keeps cadence closer to ${state.prOpt} rpm and projects ~${gain}s faster.`;
+    } else {
+      direction = 'sweet';
+      headline = `In the Sweet Spot: ${ring}×${cog} (${current.gearInches.toFixed(1)}") is well matched`;
+      explanation = `Your first-half acceleration (${time1.toFixed(2)}s to ${dist1}m) and second-half speed carry (${(time2 - time1).toFixed(2)}s) are balanced for ${ring}×${cog}, peaking at ${current.maxCadence.toFixed(0)} rpm. To confirm within 0.04s, run a tight ±1 tooth bracket test (${ring - 1}×${cog} vs. ${ring + 1}×${cog}).`;
+    }
+
+    return {
+      fittedPmax: Math.round(fittedPmax),
+      fittedSkill: Math.round(fittedSkill),
+      direction,
+      headline,
+      explanation,
+      best,
+      current,
+      candidates
+    };
+  }
+
+  // ==================== INTERACTIVE LEE VALLEY SVG DIAGRAM ====================
+  function renderVelodromeDiagram() {
+    const svg = document.getElementById('velodromeSvg');
+    const launchKey = document.getElementById('logLaunchLine').value;
+    const s1Id = document.getElementById('logSplit1Line').value;
+    const s2Id = document.getElementById('logSplit2Line').value;
+
+    const cfg = START_LINES[launchKey];
+    const s1Obj = cfg.splits.find((s) => s.id === s1Id) || cfg.splits[0];
+    const s2Obj = cfg.splits.find((s) => s.id === s2Id) || cfg.splits[cfg.splits.length - 1];
+
+    document.getElementById('diagramStartBadge').textContent = `Start: ${cfg.label}`;
+    document.getElementById('diagramGeometryNote').textContent = cfg.note;
+    document.getElementById('mappedDistPreview').textContent =
+      `Split 1 = ${s1Obj.dist.toFixed(0)} m • Final = ${s2Obj.dist.toFixed(0)} m (2nd Half = ${(s2Obj.dist - s1Obj.dist).toFixed(0)} m)`;
+
+    // Track geometry in SVG space (820 x 310)
+    // Straight length = 330px (represents 62.5m), Semicircle radius = 92px (represents 62.5m arc)
+    // Total perimeter = 2*330 + 2*pi*92 = 660 + 578 = 1238px -> 250m
+    const cxL = 245;
+    const cxR = 575;
+    const cy = 152;
+    const rOut = 98;
+    const rIn = 66;
+    const rMid = 82;
+
+    // Convert trackPos (0..250m clockwise from Home Pursuit bottom-center) to (x, y, nx, ny)
+    // Home Pursuit (0m) = bottom center (410, cy + rMid)
+    // Going clockwise: Left (Turn 1/2) -> Top (Back Straight) -> Right (Turn 3/4) -> Bottom (Home Straight)
+    function posToTrackCoords(mPos) {
+      const m = ((mPos % 250) + 250) % 250;
+      const straightM = 62.5;
+      const turnM = 62.5;
+
+      if (m <= 31.25) {
+        // Bottom straight, center to left
+        const frac = m / 31.25;
+        const x = 410 - frac * 165;
+        return { x, y: cy + rMid, nx: 0, ny: 1 };
+      } else if (m <= 31.25 + turnM) {
+        // Left semicircle (bottom to top: angle pi/2 to 3*pi/2)
+        const frac = (m - 31.25) / turnM;
+        const ang = Math.PI / 2 + frac * Math.PI;
+        return {
+          x: cxL + rMid * Math.cos(ang),
+          y: cy + rMid * Math.sin(ang),
+          nx: Math.cos(ang),
+          ny: Math.sin(ang)
+        };
+      } else if (m <= 31.25 + turnM + straightM) {
+        // Top straight (Back Straight), left to right
+        const frac = (m - 93.75) / straightM;
+        const x = cxL + frac * 330;
+        return { x, y: cy - rMid, nx: 0, ny: -1 };
+      } else if (m <= 31.25 + 2 * turnM + straightM) {
+        // Right semicircle (top to bottom: angle -pi/2 to pi/2)
+        const frac = (m - 156.25) / turnM;
+        const ang = -Math.PI / 2 + frac * Math.PI;
+        return {
+          x: cxR + rMid * Math.cos(ang),
+          y: cy + rMid * Math.sin(ang),
+          nx: Math.cos(ang),
+          ny: Math.sin(ang)
+        };
+      } else {
+        // Bottom straight, right to center
+        const frac = (m - 218.75) / 31.25;
+        const x = cxR - frac * 165;
+        return { x, y: cy + rMid, nx: 0, ny: 1 };
+      }
+    }
+
+    const landmarks = [
+      { pos: 0, name: 'Home Pursuit', sub: '0m / 250m', color: '#ef4444', lx: 410, ly: 282 },
+      { pos: 25, name: 'Finish Line', sub: '25m / 275m', color: '#f8fafc', lx: 295, ly: 282 },
+      { pos: 100, name: '150m Line', sub: '100m from Home', color: '#94a3b8', lx: 275, ly: 26 },
+      { pos: 125, name: 'Back Pursuit', sub: '125m (½ Lap)', color: '#ef4444', lx: 410, ly: 26 },
+      { pos: 200, name: '50m Line (200m Start)', sub: '200m from Home / 75m from Back', color: '#94a3b8', lx: 585, ly: 26 }
+    ];
+
+    let innerSvg = `
+      <!-- Track Apron & Timber Surface -->
+      <path d="M ${cxL} ${cy - rOut} L ${cxR} ${cy - rOut} A ${rOut} ${rOut} 0 0 1 ${cxR} ${cy + rOut} L ${cxL} ${cy + rOut} A ${rOut} ${rOut} 0 0 1 ${cxL} ${cy - rOut} Z"
+            fill="#1e293b" stroke="#334155" stroke-width="2" />
+      <path d="M ${cxL} ${cy - rIn} L ${cxR} ${cy - rIn} A ${rIn} ${rIn} 0 0 1 ${cxR} ${cy + rIn} L ${cxL} ${cy + rIn} A ${rIn} ${rIn} 0 0 1 ${cxL} ${cy - rIn} Z"
+            fill="#0b111a" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.55" />
+
+      <!-- Center Infield Labels -->
+      <text x="410" y="138" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700" font-family="Inter, sans-serif">LEE VALLEY VELOPARK (250 m)</text>
+      <text x="410" y="157" text-anchor="middle" fill="#64748b" font-size="11" font-family="JetBrains Mono, monospace">CLOCKWISE DIRECTION &rarr; (HOME STRAIGHT BOTTOM)</text>
+      <text x="410" y="176" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="JetBrains Mono, monospace">Start: ${cfg.label} | Split 1: ${s1Obj.dist}m | Final: ${s2Obj.dist}m</text>
+    `;
+
+    // Draw base painted lines
+    landmarks.forEach((lm) => {
+      const pt = posToTrackCoords(lm.pos);
+      const x1 = pt.x - pt.nx * 16;
+      const y1 = pt.y - pt.ny * 16;
+      const x2 = pt.x + pt.nx * 16;
+      const y2 = pt.y + pt.ny * 16;
+
+      innerSvg += `
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+              stroke="${lm.color}" stroke-width="2.5" />
+        <text x="${lm.lx}" y="${lm.ly}" text-anchor="middle" fill="${lm.color}" font-size="10.5" font-weight="700" font-family="Inter, sans-serif">${lm.name}</text>
+        <text x="${lm.lx}" y="${lm.ly + 12}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">${lm.sub}</text>
+      `;
+    });
+
+    // Highlight active Start, Split 1, and Final Line markers
+    const markers = [
+      { pos: cfg.trackPos, color: '#10b981', tag: 'START (0m)', offsetY: -22 },
+      { pos: s1Obj.trackPos, color: '#f59e0b', tag: `SPLIT 1 (${s1Obj.dist}m)`, offsetY: 22 },
+      { pos: s2Obj.trackPos, color: '#06b6d4', tag: `FINAL (${s2Obj.dist}m)`, offsetY: 0 }
+    ];
+
+    markers.forEach((mk, idx) => {
+      const pt = posToTrackCoords(mk.pos);
+      const rCircle = idx === 2 ? 9 : 7;
+      innerSvg += `
+        <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${rCircle}"
+                fill="${mk.color}" fill-opacity="0.28" stroke="${mk.color}" stroke-width="2.5" />
+      `;
+    });
+
+    svg.innerHTML = innerSvg;
+  }
+
+  // ==================== PROTOCOL DROPDOWNS & LOG STORAGE ====================
+  function populateLineDropdowns() {
+    const launchKey = document.getElementById('logLaunchLine').value;
+    const cfg = START_LINES[launchKey];
+    const sel1 = document.getElementById('logSplit1Line');
+    const sel2 = document.getElementById('logSplit2Line');
+
+    sel1.innerHTML = '';
+    sel2.innerHTML = '';
+
+    cfg.splits.forEach((sp) => {
+      const opt1 = document.createElement('option');
+      opt1.value = sp.id;
+      opt1.textContent = sp.name;
+      if (sp.default1) opt1.selected = true;
+      sel1.appendChild(opt1);
+
+      const opt2 = document.createElement('option');
+      opt2.value = sp.id;
+      opt2.textContent = sp.name;
+      if (sp.default2) opt2.selected = true;
+      sel2.appendChild(opt2);
+    });
+
+    renderVelodromeDiagram();
+  }
+
+  function loadSessionLog() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      state.sessionLog = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      state.sessionLog = [];
+    }
+    renderSessionLogTable();
+  }
+
+  function saveSessionLog() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sessionLog));
+    } catch (e) {}
+    renderSessionLogTable();
+  }
+
+  function runProtocolDiagnosis(saveToLog = true) {
+    const rider = document.getElementById('logRider').value.trim() || 'Lee Valley Run';
+    const handHeld = document.getElementById('logStartType').value === 'hand';
+    const ring = Number(document.getElementById('logRing').value) || 51;
+    const cog = Number(document.getElementById('logCog').value) || 15;
+    const launchKey = document.getElementById('logLaunchLine').value;
+    const cfg = START_LINES[launchKey];
+
+    const s1Obj = cfg.splits.find((s) => s.id === document.getElementById('logSplit1Line').value) || cfg.splits[0];
+    const s2Obj = cfg.splits.find((s) => s.id === document.getElementById('logSplit2Line').value) || cfg.splits[cfg.splits.length - 1];
+
+    const time1 = Number(document.getElementById('logSplit1Time').value);
+    const time2 = Number(document.getElementById('logSplit2Time').value);
+    const mass = Number(document.getElementById('protoMass').value) || 72;
+    const cda = Number(document.getElementById('protoCda').value) || 0.200;
+
+    if (!time1 || !time2 || time2 <= time1 || s2Obj.dist <= s1Obj.dist) {
+      alert('Please ensure Final Split distance and time are greater than Intermediate Split distance and time.');
+      return;
+    }
+
+    const diag = diagnoseTwoSplitEffort({
+      ring,
+      cog,
+      dist1: s1Obj.dist,
+      time1,
+      dist2: s2Obj.dist,
+      time2,
+      handHeld,
+      mass,
+      cda
+    });
+
+    // Update Diagnosis Banner
+    const box = document.getElementById('diagnosisBox');
+    const pill = document.getElementById('diagPill');
+    box.className = 'verdict-card ' + (diag.direction === 'up' ? 'verdict-up' : diag.direction === 'down' ? 'verdict-down' : 'verdict-sweet');
+    pill.className = 'verdict-pill ' + (diag.direction === 'up' ? 'pill-up' : diag.direction === 'down' ? 'pill-down' : 'pill-sweet');
+    pill.textContent =
+      diag.direction === 'up' ? 'Direction: Go UP (+1 to +2 Teeth)' :
+      diag.direction === 'down' ? 'Direction: Go DOWN (-1 to -2 Teeth)' :
+      'Direction: Sweet Spot / ±1 Tooth Bracket';
+
+    document.getElementById('diagTitle').textContent = diag.headline;
+    document.getElementById('diagBody').textContent = diag.explanation;
+
+    const recContainer = document.getElementById('diagRecBoxes');
+    recContainer.innerHTML = `
+      <div class="rec-box">
+        <div class="lbl">Next Gear to Test</div>
+        <div class="val" style="color: var(--accent-cyan);">${diag.best.ring}&times;${cog} (${diag.best.gearInches.toFixed(1)}")</div>
+        <div class="sub">Proj. ${s2Obj.dist}m: ${diag.best.t2.toFixed(3)} s</div>
+      </div>
+      <div class="rec-box">
+        <div class="lbl">Fitted Peak Power</div>
+        <div class="val">${diag.fittedPmax} W</div>
+        <div class="sub">Start Torque Eff: ${diag.fittedSkill}%</div>
+      </div>
+      <div class="rec-box">
+        <div class="lbl">Split Pace Breakdown</div>
+        <div class="val">${time1.toFixed(2)}s / ${(time2 - time1).toFixed(2)}s</div>
+        <div class="sub">0&ndash;${s1Obj.dist}m vs. ${s1Obj.dist}&ndash;${s2Obj.dist}m</div>
+      </div>
+    `;
+
+    // Sync fitted curve into Simulator Tab
+    state.pMax = Math.min(2600, Math.max(650, diag.fittedPmax));
+    state.startSkill = Math.min(110, Math.max(70, diag.fittedSkill));
+    state.totalMass = mass;
+    state.cda = cda;
+    state.activePresetName = `Fitted: ${rider}`;
+    state.gears = [
+      { ring: Math.max(42, diag.best.ring - 1), cog },
+      { ring: diag.best.ring, cog },
+      { ring: diag.best.ring + 1, cog },
+      { ring: diag.best.ring + 2, cog }
+    ];
+    syncInputsFromState();
+    recalculate();
+
+    if (saveToLog) {
+      const entry = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString('en-GB'),
+        rider,
+        ring,
+        cog,
+        gearInches: diag.current.gearInches.toFixed(1),
+        startLabel: cfg.label.replace(' Line', ''),
+        dist1: s1Obj.dist,
+        time1,
+        dist2: s2Obj.dist,
+        time2,
+        secondHalf: (time2 - time1).toFixed(2),
+        fittedPmax: diag.fittedPmax,
+        fittedSkill: diag.fittedSkill,
+        verdict: diag.direction === 'up' ? `Go Up (${diag.best.ring}×${cog})` : diag.direction === 'down' ? `Go Down (${diag.best.ring}×${cog})` : `Optimal (±1T)`,
+        mass,
+        cda
+      };
+      state.sessionLog.unshift(entry);
+      saveSessionLog();
+    }
+  }
+
+  function renderSessionLogTable() {
+    const tbody = document.getElementById('sessionLogBody');
+    tbody.innerHTML = '';
+    if (!state.sessionLog.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="color: var(--text-muted); text-align: center; padding: 1rem;">No runs logged yet. Enter your Lee Valley splits above and click "Diagnose Effort &amp; Save".</td></tr>`;
+      return;
+    }
+
+    state.sessionLog.forEach((row) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${row.rider}</strong><div style="font-size:0.7rem;color:var(--text-muted);">${row.date}</div></td>
+        <td class="mono">${row.ring}&times;${row.cog} (${row.gearInches}")</td>
+        <td>${row.startLabel}</td>
+        <td class="mono">${row.time1.toFixed(2)}s @ ${row.dist1}m</td>
+        <td class="mono" style="font-weight:700;color:var(--accent-cyan);">${row.time2.toFixed(2)}s @ ${row.dist2}m</td>
+        <td class="mono">${row.secondHalf}s</td>
+        <td class="mono">${row.fittedPmax} W</td>
+        <td><strong>${row.verdict}</strong></td>
+        <td><button class="btn-secondary" style="padding:0.25rem 0.5rem;font-size:0.72rem;">Load in Sim</button></td>
+      `;
+      tr.querySelector('button').addEventListener('click', () => {
+        state.pMax = row.fittedPmax;
+        state.startSkill = row.fittedSkill;
+        state.totalMass = row.mass;
+        state.cda = row.cda;
+        state.activePresetName = `Logged: ${row.rider}`;
+        state.gears = [
+          { ring: row.ring - 1, cog: row.cog },
+          { ring: row.ring, cog: row.cog },
+          { ring: row.ring + 1, cog: row.cog },
+          { ring: row.ring + 2, cog: row.cog }
+        ];
+        syncInputsFromState();
+        recalculate();
+        switchView('simulator');
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function exportSessionCsv() {
+    if (!state.sessionLog.length) {
+      alert('Log at least one effort before exporting CSV.');
+      return;
+    }
+    const headers = ['Date', 'Rider', 'Chainring', 'Sprocket', 'GearInches', 'StartLine', 'Split1_m', 'Split1_s', 'Final_m', 'Final_s', 'SecondHalf_s', 'Fitted_Pmax_W', 'StartTorqueEff_%', 'Recommendation'];
+    const rows = state.sessionLog.map((r) => [
+      r.date, `"${r.rider}"`, r.ring, r.cog, r.gearInches, `"${r.startLabel}"`,
+      r.dist1, r.time1, r.dist2, r.time2, r.secondHalf, r.fittedPmax, r.fittedSkill, `"${r.verdict}"`
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('
+');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lee-valley-gearing-log-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ==================== SIMULATOR & PATHWAY RENDERING ====================
+  function initPresetsAndTables() {
+    const pContainer = document.getElementById('presetButtons');
+    pContainer.innerHTML = '';
+    PRESETS.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.className = 'preset-btn' + (p.name === state.activePresetName ? ' active' : '');
+      btn.innerHTML = `<span>${p.name}</span><span class="sub">250m: ${p.target250}</span>`;
+      btn.addEventListener('click', () => applyPreset(p));
+      pContainer.appendChild(btn);
+    });
+
+    const ywBody = document.getElementById('youthWomenTableBody');
+    ywBody.innerHTML = '';
+    YOUTH_WOMEN_ROWS.forEach((row) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${row.age}</strong></td>
+        <td>${row.level}</td>
+        <td class="mono">${row.s15}</td>
+        <td class="mono">${row.s75}</td>
+        <td class="mono">${row.s125}</td>
+        <td class="mono" style="color:var(--accent-cyan);font-weight:700;">${row.s250}</td>
+        <td class="mono">${row.gear}</td>
+        <td><button class="btn-secondary" style="padding:0.28rem 0.6rem;font-size:0.73rem;">Load Setup &rarr;</button></td>
+      `;
+      tr.querySelector('button').addEventListener('click', () => {
+        const found = PRESETS.find((x) => x.id === row.presetId);
+        if (found) applyPreset(found);
+        switchView('simulator');
+      });
+      ywBody.appendChild(tr);
+    });
+
+    const pwBody = document.getElementById('pathwayTableBody');
+    pwBody.innerHTML = '';
+    PRESETS.forEach((p) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="tier-badge ${p.tierClass}">${p.tier}</span></td>
+        <td><strong>${p.category}</strong></td>
+        <td class="mono" style="color:var(--accent-cyan);font-weight:700;">${p.target250}</td>
+        <td class="mono">${p.target125}</td>
+        <td class="mono">${p.gearRange}</td>
+        <td class="mono">${p.pMax} W @ ${p.prOpt} rpm</td>
+        <td><button class="btn-secondary" style="padding:0.28rem 0.6rem;font-size:0.73rem;">Load Setup &rarr;</button></td>
+      `;
+      tr.querySelector('button').addEventListener('click', () => {
+        applyPreset(p);
+        switchView('simulator');
+      });
+      pwBody.appendChild(tr);
+    });
+  }
+
+  function applyPreset(preset) {
+    state.activePresetName = preset.name;
+    state.pMax = preset.pMax;
+    state.prOpt = preset.prOpt;
+    state.tauFatigue = preset.tau;
+    state.startSkill = preset.startSkill;
+    state.totalMass = preset.mass;
+    state.cda = preset.cda;
+    state.gears = preset.gears.map((g) => ({ ...g }));
+
+    syncInputsFromState();
+    initPresetsAndTables();
+    recalculate();
+  }
+
+  function syncInputsFromState() {
+    document.getElementById('pMax').value = state.pMax;
+    document.getElementById('prOpt').value = state.prOpt;
+    document.getElementById('tauFatigue').value = state.tauFatigue;
+    document.getElementById('startSkill').value = state.startSkill;
+    document.getElementById('totalMass').value = state.totalMass;
+    document.getElementById('cda').value = state.cda;
+    document.getElementById('airDensity').value = state.airDensity;
+    document.getElementById('crr').value = state.crr;
+    document.getElementById('wheelCirc').value = state.wheelCirc;
+    document.getElementById('wheelInertia').value = state.wheelInertia;
+    renderGearCards();
+  }
+
+  function renderGearCards() {
+    const container = document.getElementById('gearCards');
+    container.innerHTML = '';
+    const wheelCircM = state.wheelCirc / 1000.0;
+
+    state.gears.forEach((g, idx) => {
+      const ratio = g.ring / g.cog;
+      const rollout = ratio * wheelCircM;
+      const inches = (wheelCircM / Math.PI) * 39.3701 * ratio;
+
+      const card = document.createElement('div');
+      card.className = 'gear-card';
+      card.dataset.idx = idx;
+      card.id = `gearCard-${idx}`;
+      card.innerHTML = `
+        <span class="best-badge">Fastest 250m</span>
+        <div class="gear-header">
+          <span style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:${GEAR_COLORS[idx]};">Setup ${idx + 1}</span>
+          <span class="mono" style="font-size:0.9rem;font-weight:700;" id="gearIn-${idx}">${inches.toFixed(1)}"</span>
+        </div>
+        <div class="gear-inputs">
+          <input type="number" min="42" max="72" value="${g.ring}" data-gear="${idx}" data-part="ring" />
+          <span style="color:var(--text-muted);text-align:center;">&times;</span>
+          <input type="number" min="12" max="22" value="${g.cog}" data-gear="${idx}" data-part="cog" />
+        </div>
+        <div class="gear-meta">
+          <span id="gearRoll-${idx}">${rollout.toFixed(2)} m</span>
+          <span id="gearRatio-${idx}">${ratio.toFixed(2)}:1</span>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    container.querySelectorAll('input').forEach((inp) => {
+      inp.addEventListener('input', (e) => {
+        const idx = Number(e.target.dataset.gear);
+        const part = e.target.dataset.part;
+        state.gears[idx][part] = Math.max(10, Number(e.target.value) || 15);
+        state.activePresetName = 'Custom';
+        recalculate();
+      });
+    });
+  }
+
+  function recalculate() {
+    document.getElementById('pMaxVal').textContent = `${state.pMax} W`;
+    document.getElementById('prOptVal').textContent = `${state.prOpt} rpm`;
+    document.getElementById('tauFatigueVal').textContent = `${state.tauFatigue} s`;
+    document.getElementById('startSkillVal').textContent = `${state.startSkill}%`;
+    document.getElementById('activeProfileTag').textContent = `Profile: ${state.activePresetName}`;
+
+    const wheelCircM = state.wheelCirc / 1000.0;
+    lastResults = state.gears.map((g, idx) => {
+      const ratio = g.ring / g.cog;
+      const rollout = ratio * wheelCircM;
+      const inches = (wheelCircM / Math.PI) * 39.3701 * ratio;
+      const inEl = document.getElementById(`gearIn-${idx}`);
+      const rollEl = document.getElementById(`gearRoll-${idx}`);
+      const ratEl = document.getElementById(`gearRatio-${idx}`);
+      if (inEl) inEl.textContent = `${inches.toFixed(1)}"`;
+      if (rollEl) rollEl.textContent = `${rollout.toFixed(2)} m`;
+      if (ratEl) ratEl.textContent = `${ratio.toFixed(2)}:1`;
+      return simulateEffort(g.ring, g.cog, {}, true);
+    });
+
+    let best250Idx = 0;
+    let best125Idx = 0;
+    lastResults.forEach((r, i) => {
+      if (r.splits[250] < lastResults[best250Idx].splits[250]) best250Idx = i;
+      if (r.splits[125] < lastResults[best125Idx].splits[125]) best125Idx = i;
+    });
+
+    state.gears.forEach((_, idx) => {
+      const card = document.getElementById(`gearCard-${idx}`);
+      if (card) card.classList.toggle('best-gear', idx === best250Idx);
+    });
+
+    const bestTime = lastResults[best250Idx].splits[250];
+    const tbody = document.getElementById('telemetryBody');
+    tbody.innerHTML = '';
+
+    lastResults.forEach((r, idx) => {
+      const delta = r.splits[250] - bestTime;
+      const isBest = idx === best250Idx;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="dot" style="background:${GEAR_COLORS[idx]}"></span><strong>${r.ring}&times;${r.cog}</strong></td>
+        <td class="mono">${r.gearInches.toFixed(1)}" (${r.rollout.toFixed(2)}m)</td>
+        <td class="mono">${r.splits[15].toFixed(2)} s</td>
+        <td class="mono">${r.splits[75].toFixed(2)} s</td>
+        <td class="mono">${r.splits[125].toFixed(2)} s</td>
+        <td class="mono">${r.splits[200].toFixed(2)} s</td>
+        <td class="mono" style="font-weight:700;color:${isBest ? 'var(--accent-emerald)' : 'var(--text-primary)'};">${r.splits[250].toFixed(3)} s</td>
+        <td class="mono ${isBest ? 'delta-best' : 'delta-pos'}">${isBest ? 'FASTEST' : '+' + delta.toFixed(3) + ' s'}</td>
+        <td class="mono">${r.maxCadence.toFixed(0)} rpm</td>
+        <td class="mono">${r.exitSpeedKmh.toFixed(1)} km/h</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const best250 = lastResults[best250Idx];
+    const best125 = lastResults[best125Idx];
+    const insightEl = document.getElementById('coachInsight');
+    if (best250Idx !== best125Idx) {
+      const halfGain = (best250.splits[125] - best125.splits[125]).toFixed(3);
+      const lapGain = (best125.splits[250] - best250.splits[250]).toFixed(3);
+      insightEl.innerHTML = `
+        <strong>Inertial Trade-Off:</strong> Smaller gear <strong>${best125.ring}&times;${best125.cog} (${best125.gearInches.toFixed(1)}")</strong> leads at the Back Pursuit Line (125 m) by <strong>${halfGain} s</strong> due to lower rotational inertia, but spins up to ${best125.maxCadence.toFixed(0)} rpm. Larger gear <strong>${best250.ring}&times;${best250.cog} (${best250.gearInches.toFixed(1)}")</strong> overtakes past the 50 m countdown line (200 m) to win the 250 m lap by <strong>${lapGain} s</strong>.
+      `;
+    } else {
+      insightEl.innerHTML = `
+        <strong>Optimal Balance:</strong> <strong>${best250.ring}&times;${best250.cog} (${best250.gearInches.toFixed(1)}")</strong> wins both the 125 m half-lap (${best250.splits[125].toFixed(2)} s) and full 250 m lap (${best250.splits[250].toFixed(3)} s), peaking at <strong>${best250.maxCadence.toFixed(0)} rpm</strong> against your ${state.prOpt} rpm optimal cadence.
+      `;
+    }
+
+    drawChart(best250Idx);
+  }
+
+  // ==================== CANVAS CHARTING ====================
+  function drawChart(bestIdx) {
+    const canvas = document.getElementById('telemetryChart');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (!rect.width) return;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const W = rect.width;
+    const H = rect.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const pad = { top: 20, right: 24, bottom: 34, left: 54 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    const metric = state.chartMetric;
+    const bestTrace = lastResults[bestIdx].trace;
+
+    const series = lastResults.map((res, idx) => {
+      const pts = res.trace.map((pt, i) => {
+        let yVal = 0;
+        if (metric === 'speed') yVal = pt.speedKmh;
+        else if (metric === 'cadence') yVal = pt.cadence;
+        else if (metric === 'power') yVal = pt.power;
+        else if (metric === 'gap') {
+          const refT = bestTrace[i] ? bestTrace[i].t : pt.t;
+          yVal = pt.t - refT;
+        }
+        return { x: pt.x, y: yVal };
+      });
+      return { idx, color: GEAR_COLORS[idx], pts };
+    });
+
+    let yMin = Infinity;
+    let yMax = -Infinity;
+    series.forEach((s) => {
+      s.pts.forEach((p) => {
+        if (p.y < yMin) yMin = p.y;
+        if (p.y > yMax) yMax = p.y;
+      });
+    });
+
+    if (metric === 'gap') {
+      yMin = Math.min(-0.05, yMin - 0.02);
+      yMax = Math.max(0.15, yMax + 0.03);
+    } else {
+      const span = Math.max(1, yMax - yMin);
+      yMin = Math.max(0, yMin - span * 0.08);
+      yMax = yMax + span * 0.08;
+    }
+
+    const xToPx = (x) => pad.left + (x / 250) * plotW;
+    const yToPx = (y) => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#94a3b8';
+
+    for (let i = 0; i <= 5; i++) {
+      const val = yMin + (i / 5) * (yMax - yMin);
+      const py = yToPx(val);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, py);
+      ctx.lineTo(W - pad.right, py);
+      ctx.stroke();
+
+      const label = metric === 'gap' ? (val >= 0 ? `+${val.toFixed(2)}s` : `${val.toFixed(2)}s`) : Math.round(val);
+      ctx.textAlign = 'right';
+      ctx.fillText(label, pad.left - 8, py + 4);
+    }
+
+    [0, 75, 125, 200, 250].forEach((d) => {
+      const px = xToPx(d);
+      ctx.beginPath();
+      ctx.moveTo(px, pad.top);
+      ctx.lineTo(px, H - pad.bottom);
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(`${d}m`, px, H - 12);
+    });
+
+    if (metric === 'gap') {
+      const py0 = yToPx(0);
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, py0);
+      ctx.lineTo(W - pad.right, py0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    series.forEach((s) => {
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.idx === bestIdx ? 3 : 2;
+      ctx.beginPath();
+      s.pts.forEach((p, idx) => {
+        const px = xToPx(p.x);
+        const py = yToPx(p.y);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    });
+  }
+
+  // ==================== NAVIGATION & EVENT WIRING ====================
+  function switchView(viewName) {
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.view === viewName);
+    });
+    document.querySelectorAll('.view-section').forEach((sec) => {
+      sec.classList.toggle('active', sec.id === `view-${viewName}`);
+    });
+    if (viewName === 'simulator') {
+      const bestIdx = lastResults.reduce((best, r, i, arr) => (r.splits[250] < arr[best].splits[250] ? i : best), 0);
+      drawChart(bestIdx);
+    } else if (viewName === 'protocol') {
+      renderVelodromeDiagram();
+    }
+  }
+
+  document.querySelectorAll('.nav-tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  document.getElementById('logLaunchLine').addEventListener('change', populateLineDropdowns);
+  document.getElementById('logSplit1Line').addEventListener('change', renderVelodromeDiagram);
+  document.getElementById('logSplit2Line').addEventListener('change', renderVelodromeDiagram);
+
+  document.getElementById('btnDiagnoseLog').addEventListener('click', () => runProtocolDiagnosis(true));
+  document.getElementById('btnExportCsv').addEventListener('click', exportSessionCsv);
+  document.getElementById('btnClearLog').addEventListener('click', () => {
+    if (confirm('Clear all saved trackside runs from this browser?')) {
+      state.sessionLog = [];
+      saveSessionLog();
+    }
+  });
+
+  document.querySelectorAll('.chart-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.chart-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.chartMetric = btn.dataset.metric;
+      const bestIdx = lastResults.reduce((best, r, i, arr) => (r.splits[250] < arr[best].splits[250] ? i : best), 0);
+      drawChart(bestIdx);
+    });
+  });
+
+  ['pMax', 'prOpt', 'tauFatigue', 'startSkill', 'totalMass', 'cda', 'airDensity', 'crr', 'wheelCirc', 'wheelInertia'].forEach((id) => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      state[id] = Number(el.value);
+      if (['pMax', 'prOpt', 'tauFatigue', 'startSkill', 'totalMass', 'cda'].includes(id)) {
+        state.activePresetName = 'Custom';
+      }
+      recalculate();
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (document.getElementById('view-simulator').classList.contains('active')) {
+      const bestIdx = lastResults.reduce((best, r, i, arr) => (r.splits[250] < arr[best].splits[250] ? i : best), 0);
+      drawChart(bestIdx);
+    }
+  });
+
+  // Boot
+  populateLineDropdowns();
+  loadSessionLog();
+  initPresetsAndTables();
+  syncInputsFromState();
+  recalculate();
+  runProtocolDiagnosis(false);
+</script>
+</body>
+</html>
